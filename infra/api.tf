@@ -80,9 +80,9 @@ resource "aws_apigatewayv2_api" "http" {
 
   # --- CORS so the static site can fetch the API ----------------------------
   cors_configuration {
-    allow_origins = ["*"]                       # tighten to your site URL later
-    allow_methods = ["GET", "POST", "OPTIONS"]  # allow POST & pre-flight
-    allow_headers = ["content-type"]            # enable Content-Type header
+    allow_origins = ["*"]                      # tighten to your site URL later
+    allow_methods = ["GET", "POST", "OPTIONS"] # allow POST & pre-flight
+    allow_headers = ["content-type"]           # enable Content-Type header
     max_age       = 3600
   }
 }
