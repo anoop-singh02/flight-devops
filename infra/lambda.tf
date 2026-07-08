@@ -25,9 +25,16 @@ resource "aws_iam_role_policy" "poller_policy" {
     Version = "2012-10-17",
     Statement = [
       {
+        # Poller reads the previous snapshot (Scan) and writes new rows (PutItem).
         Effect   = "Allow"
-        Action   = ["dynamodb:PutItem"]
+        Action   = ["dynamodb:PutItem", "dynamodb:Scan"]
         Resource = aws_dynamodb_table.flight_status.arn
+      },
+      {
+        # Publish a notification when a flight's status changes.
+        Effect   = "Allow"
+        Action   = ["sns:Publish"]
+        Resource = aws_sns_topic.alerts.arn
       },
       {
         Effect = "Allow"
@@ -66,6 +73,6 @@ resource "aws_lambda_function" "poller" {
     variables = {
       TABLE_NAME = aws_dynamodb_table.flight_status.name
       TOPIC_ARN  = aws_sns_topic.alerts.arn
-    TOPIC_ARN = aws_sns_topic.alerts.arn }
+    }
   }
 }

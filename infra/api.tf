@@ -94,7 +94,7 @@ resource "aws_apigatewayv2_integration" "lambda" {
   payload_format_version = "2.0"
 }
 
-# root route, any method → Lambda
+# root route, any method → reader Lambda (GET /flights, etc.)
 resource "aws_apigatewayv2_route" "default" {
   api_id    = aws_apigatewayv2_api.http.id
   route_key = "$default"
@@ -125,6 +125,27 @@ output "api_base_url" {
 }
 
 ########################################
-#  POST /subscribe (stub)
+#  POST /subscribe  → subscribe Lambda
+#  Explicit routes take precedence over $default, so this reaches the
+#  subscribe function while everything else falls through to the reader.
 ########################################
-# (you can add your aws_apigatewayv2_route & integration for POST /subscribe here)
+resource "aws_apigatewayv2_integration" "subscribe" {
+  api_id                 = aws_apigatewayv2_api.http.id
+  integration_type       = "AWS_PROXY"
+  integration_uri        = aws_lambda_function.subscribe.invoke_arn
+  payload_format_version = "2.0"
+}
+
+resource "aws_apigatewayv2_route" "subscribe" {
+  api_id    = aws_apigatewayv2_api.http.id
+  route_key = "POST /subscribe"
+  target    = "integrations/${aws_apigatewayv2_integration.subscribe.id}"
+}
+
+resource "aws_lambda_permission" "allow_apigw_subscribe" {
+  statement_id  = "AllowAPIGatewayInvokeSubscribe"
+  action        = "lambda:InvokeFunction"
+  function_name = aws_lambda_function.subscribe.function_name
+  principal     = "apigateway.amazonaws.com"
+  source_arn    = "${aws_apigatewayv2_api.http.execution_arn}/*/*"
+}
